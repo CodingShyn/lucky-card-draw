@@ -1,0 +1,2091 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Lucky Card Draw</title>
+
+    <style>
+      :root {
+        --bg-1: #0b1220;
+        --bg-2: #1f2a44;
+        --glass: rgba(255, 255, 255, 0.08);
+        --glass-border: rgba(255, 255, 255, 0.18);
+        --text-main: #f8fafc;
+        --text-muted: #cbd5e1;
+        --success: #22c55e;
+        --danger: #ef4444;
+        --primary: #6366f1;
+        --primary-2: #8b5cf6;
+        --warning: #f59e0b;
+        --radius: 16px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: Inter, Arial, sans-serif;
+        margin: 0;
+        min-height: 100vh;
+        color: var(--text-main);
+        text-align: center;
+        background:
+          radial-gradient(circle at 20% 20%, #283f8f55 0, transparent 36%),
+          radial-gradient(circle at 80% 0%, #9333ea55 0, transparent 35%),
+          linear-gradient(145deg, var(--bg-1), var(--bg-2));
+        overflow-x: hidden;
+      }
+
+      body::before,
+      body::after {
+        content: "";
+        position: fixed;
+        width: 320px;
+        height: 320px;
+        border-radius: 50%;
+        filter: blur(55px);
+        opacity: 0.35;
+        z-index: -1;
+        animation: floatGlow 12s ease-in-out infinite;
+      }
+
+      body::before {
+        top: -70px;
+        left: -40px;
+        background: #6366f1;
+      }
+
+      body::after {
+        bottom: -90px;
+        right: -30px;
+        background: #22d3ee;
+        animation-delay: -4s;
+      }
+
+      @keyframes floatGlow {
+        0%,
+        100% {
+          transform: translate(0, 0) scale(1);
+        }
+        50% {
+          transform: translate(24px, -18px) scale(1.08);
+        }
+      }
+
+      .container {
+        max-width: 1180px;
+        margin: auto;
+        padding: 28px 18px 40px;
+      }
+
+      .panel {
+        background: var(--glass);
+        border: 1px solid var(--glass-border);
+        backdrop-filter: blur(9px);
+        border-radius: 22px;
+        padding: 24px;
+        box-shadow: 0 18px 45px rgba(2, 6, 23, 0.35);
+      }
+
+      .title {
+        margin: 0;
+        font-size: clamp(26px, 4vw, 36px);
+        letter-spacing: 0.4px;
+      }
+
+      .subtitle {
+        margin: 8px 0 20px;
+        color: var(--text-muted);
+        font-size: 14px;
+      }
+
+      .sectionTop {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        justify-content: center;
+        align-items: center;
+        margin-bottom: 14px;
+      }
+
+      .chip {
+        border: 1px solid var(--glass-border);
+        padding: 8px 14px;
+        border-radius: 999px;
+        font-size: 13px;
+        color: var(--text-main);
+        background: rgba(255, 255, 255, 0.05);
+      }
+
+      .tabPanel {
+        margin-bottom: 14px;
+        padding: 14px;
+      }
+
+      .tabHeader {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+      }
+
+      .tabList {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .tabItem {
+        display: inline-flex;
+        align-items: center;
+        border: 1px solid #ffffff26;
+        background: #ffffff12;
+        border-radius: 999px;
+        overflow: hidden;
+      }
+
+      .tabItem.active {
+        border-color: #818cf8;
+        box-shadow: 0 0 0 2px #6366f133;
+        background: #6366f12b;
+      }
+
+      .tabSwitch,
+      .tabDelete,
+      .tabEdit {
+        margin: 0;
+        border-radius: 0;
+        padding: 8px 12px;
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .tabSwitch {
+        background: transparent;
+        border-right: 1px solid #ffffff1f;
+      }
+
+      .tabDelete {
+        background: transparent;
+        color: #fecaca;
+        padding-inline: 10px;
+      }
+
+      .tabEdit {
+        background: transparent;
+        color: #cbd5e1;
+        border-right: 1px solid #ffffff1f;
+        padding-inline: 10px;
+      }
+
+      .tabDelete:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+
+      .tabAdd {
+        background: linear-gradient(120deg, #4f46e5, #8b5cf6);
+      }
+
+      button {
+        padding: 10px 16px;
+        margin: 4px;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        color: #fff;
+        font-weight: 700;
+        letter-spacing: 0.2px;
+        transition:
+          transform 0.2s ease,
+          filter 0.2s ease,
+          box-shadow 0.2s ease;
+      }
+
+      button:hover {
+        transform: translateY(-1px) scale(1.02);
+        filter: brightness(1.07);
+      }
+
+      button:active {
+        transform: translateY(0) scale(0.99);
+      }
+
+      .btnRow {
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .manageControls {
+        flex-wrap: nowrap;
+      }
+
+      .manageControls button {
+        flex: 1 1 0;
+        min-width: 0;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        overflow: hidden;
+      }
+
+      .add {
+        background: linear-gradient(120deg, #16a34a, #22c55e);
+      }
+
+      .delete,
+      .remove {
+        background: linear-gradient(120deg, #dc2626, #ef4444);
+      }
+
+      .row .delete {
+        width: 100%;
+        height: 40px;
+        padding: 0;
+        margin: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        line-height: 1;
+      }
+
+      .row input[type="number"] {
+        text-align: center;
+      }
+
+      .row input:not([type="number"]) {
+        text-overflow: ellipsis;
+        overflow: hidden;
+        white-space: nowrap;
+      }
+
+      .row input:not([type="number"]):focus {
+        text-overflow: clip;
+      }
+
+      .start,
+      .keep,
+      .random {
+        background: linear-gradient(120deg, var(--primary), var(--primary-2));
+      }
+
+      .back-list,
+      .shuffleBtn,
+      .ghost {
+        background: #334155;
+      }
+
+      .warning {
+        background: linear-gradient(120deg, #d97706, #f59e0b);
+      }
+
+      .undo {
+        background: linear-gradient(120deg, #0ea5e9, #06b6d4);
+      }
+
+      input {
+        padding: 10px;
+        border-radius: 10px;
+        border: 1px solid #ffffff1a;
+        width: 100%;
+        box-sizing: border-box;
+        background: #ffffff14;
+        color: var(--text-main);
+        outline: none;
+        transition:
+          border 0.2s ease,
+          box-shadow 0.2s ease;
+      }
+
+      input::placeholder {
+        color: #cbd5e185;
+      }
+
+      input:focus {
+        border-color: #818cf8;
+        box-shadow: 0 0 0 3px #6366f13d;
+      }
+
+      .row {
+        display: grid;
+        grid-template-columns: 1fr 90px 48px;
+        gap: 10px;
+        align-items: center;
+        margin: 8px 0;
+        animation: fadeUp 0.25s ease;
+      }
+
+      .header {
+        font-weight: 700;
+        opacity: 0.9;
+        margin-top: 12px;
+      }
+
+      @keyframes fadeUp {
+        from {
+          transform: translateY(8px);
+          opacity: 0;
+        }
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+        gap: 18px;
+        margin-top: 24px;
+      }
+
+      .card {
+        width: 100%;
+        aspect-ratio: 3/4;
+        perspective: 1400px;
+        cursor: pointer;
+        transition: transform 0.25s ease;
+        animation: cardIn 0.45s ease both;
+      }
+
+      .card.no-anim {
+        animation: none;
+      }
+
+      @keyframes cardIn {
+        from {
+          transform: translateY(14px) scale(0.95);
+          opacity: 0;
+        }
+        to {
+          transform: translateY(0) scale(1);
+          opacity: 1;
+        }
+      }
+
+      .card:hover {
+        transform: translateY(-7px);
+      }
+
+      .card.focusPulse {
+        animation: pulseFocus 0.7s ease;
+      }
+
+      @keyframes pulseFocus {
+        0%,
+        100% {
+          transform: translateY(0) scale(1);
+        }
+        50% {
+          transform: translateY(-3px) scale(1.05);
+        }
+      }
+
+      .inner {
+        width: 100%;
+        height: 100%;
+        transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+        transform-style: preserve-3d;
+        position: relative;
+      }
+
+      .card.flip .inner {
+        transform: rotateY(180deg);
+      }
+
+      .front,
+      .back {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        border-radius: var(--radius);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        backface-visibility: hidden;
+        padding: 10px;
+        box-shadow: 0 14px 25px rgba(2, 6, 23, 0.35);
+      }
+
+      .front {
+        background: linear-gradient(135deg, #4f46e5, #7c3aed);
+        border: 1px solid #ffffff52;
+        font-size: 30px;
+        overflow: hidden;
+      }
+
+      .front::before {
+        content: "";
+        position: absolute;
+        width: 170%;
+        height: 45%;
+        background: linear-gradient(90deg, transparent, #ffffff57, transparent);
+        transform: rotate(28deg) translateY(-90px);
+        animation: shine 2.8s linear infinite;
+      }
+
+      @keyframes shine {
+        0% {
+          transform: rotate(28deg) translate(-140px, -95px);
+        }
+        100% {
+          transform: rotate(28deg) translate(160px, 125px);
+        }
+      }
+
+      .back {
+        background: linear-gradient(145deg, #f8fafc, #e2e8f0);
+        color: #0f172a;
+        transform: rotateY(180deg);
+        font-size: 14px;
+        line-height: 1.45;
+        font-weight: 700;
+        overflow: hidden;
+        text-align: center;
+        border: 1px solid #ffffff;
+      }
+
+      .result {
+        margin-top: 16px;
+        font-size: 20px;
+        min-height: 28px;
+        font-weight: 700;
+      }
+
+      .toolbar {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 6px;
+      }
+
+      .progressTrack {
+        width: min(560px, 90%);
+        height: 10px;
+        margin: 12px auto 0;
+        border-radius: 999px;
+        background: #ffffff1c;
+        overflow: hidden;
+        border: 1px solid #ffffff29;
+      }
+
+      .progressFill {
+        width: 0;
+        height: 100%;
+        background: linear-gradient(90deg, #06b6d4, #3b82f6, #8b5cf6);
+        transition: width 0.35s ease;
+      }
+
+      .historyWrap {
+        margin-top: 18px;
+        text-align: left;
+      }
+
+      .historyTitle {
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--text-muted);
+        margin: 0 0 8px;
+        text-align: center;
+      }
+
+      .historyList {
+        display: flex;
+        gap: 8px;
+        overflow-x: auto;
+        padding: 4px 2px 8px;
+        scrollbar-width: thin;
+      }
+
+      .historyItem {
+        white-space: nowrap;
+        padding: 7px 12px;
+        border-radius: 999px;
+        border: 1px solid #ffffff26;
+        background: #ffffff0f;
+        font-size: 13px;
+      }
+
+      .overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(2, 6, 23, 0.68);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 20;
+        padding: 12px;
+        overflow: hidden;
+      }
+
+      .bigCard {
+        background: linear-gradient(140deg, #f8fafc, #e2e8f0);
+        color: #0f172a;
+        padding: 28px;
+        border-radius: 18px;
+        width: min(680px, calc(100vw - 24px));
+        max-width: calc(100vw - 24px);
+        max-height: calc(100dvh - 24px);
+        overflow-y: auto;
+        overflow-x: hidden;
+        box-shadow: 0 24px 45px rgba(2, 6, 23, 0.5);
+        animation: zoom 0.24s ease;
+        text-align: left;
+      }
+
+      .bigCardTitle {
+        margin: 0 0 12px;
+        font-size: 16px;
+        color: #475569;
+      }
+
+      .bigCardContent {
+        font-size: 22px;
+        font-weight: 700;
+        line-height: 1.5;
+        margin-bottom: 18px;
+        white-space: pre-wrap;
+        word-break: break-word;
+        overflow-wrap: anywhere;
+        hyphens: auto;
+      }
+
+      .bigCard button {
+        max-width: 100%;
+      }
+
+      @keyframes zoom {
+        from {
+          transform: scale(0.88);
+          opacity: 0;
+        }
+        to {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+
+      .shuffle {
+        animation: shuffle 0.78s cubic-bezier(0.22, 0.75, 0.2, 1);
+        z-index: 3;
+      }
+
+      @keyframes shuffle {
+        0% {
+          transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+        }
+        42% {
+          transform: translate3d(var(--gather-x, 0px), var(--gather-y, 0px), 0)
+            scale(0.88) rotate(var(--gather-rot, 0deg));
+        }
+        72% {
+          transform: translate3d(
+              calc(var(--gather-x, 0px) * 0.22),
+              calc(var(--gather-y, 0px) * 0.22),
+              0
+            )
+            scale(1.03) rotate(calc(var(--gather-rot, 0deg) * 0.25));
+        }
+        100% {
+          transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+        }
+      }
+
+      .toast {
+        position: fixed;
+        right: 16px;
+        bottom: 16px;
+        background: rgba(15, 23, 42, 0.88);
+        border: 1px solid #94a3b84a;
+        color: #f8fafc;
+        padding: 10px 14px;
+        border-radius: 10px;
+        font-size: 13px;
+        transform: translateY(12px);
+        opacity: 0;
+        pointer-events: none;
+        transition: all 0.28s ease;
+        z-index: 30;
+      }
+
+      .toast.show {
+        transform: translateY(0);
+        opacity: 1;
+      }
+
+      .renameOverlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(2, 6, 23, 0.72);
+        z-index: 40;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 14px;
+      }
+
+      .renameOverlay.open {
+        display: flex;
+      }
+
+      .renameCard {
+        width: min(460px, calc(100vw - 24px));
+        background: linear-gradient(145deg, #0f172a, #1e293b);
+        border: 1px solid #ffffff24;
+        border-radius: 16px;
+        padding: 16px;
+        text-align: left;
+        box-shadow: 0 20px 45px rgba(2, 6, 23, 0.5);
+      }
+
+      .renameTitle {
+        margin: 0 0 10px;
+        font-size: 16px;
+        font-weight: 700;
+      }
+
+      .renameHint {
+        margin: 0 0 12px;
+        color: var(--text-muted);
+        font-size: 13px;
+      }
+
+      .presetCard {
+        width: min(580px, calc(100vw - 24px));
+        max-height: calc(100dvh - 48px);
+        overflow-y: auto;
+        background: linear-gradient(145deg, #0f172a, #1e293b);
+        border: 1px solid #ffffff24;
+        border-radius: 16px;
+        padding: 20px;
+        text-align: left;
+        box-shadow: 0 20px 45px rgba(2, 6, 23, 0.5);
+      }
+
+      .presetHeader {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 4px;
+      }
+
+      .presetCloseBtn {
+        background: transparent;
+        color: var(--text-muted);
+        padding: 4px 8px;
+        margin: 0;
+        font-size: 16px;
+        border-radius: 6px;
+        line-height: 1;
+      }
+
+      .presetGroupTitle {
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        margin: 14px 0 6px;
+        padding-bottom: 4px;
+        border-bottom: 1px solid #ffffff14;
+      }
+
+      .presetRow {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 4px;
+        border-bottom: 1px solid #ffffff08;
+      }
+
+      .presetRow:last-child {
+        border-bottom: none;
+      }
+
+      .presetRowName {
+        flex: 1;
+        font-size: 13px;
+        line-height: 1.4;
+        color: var(--text-main);
+      }
+
+      .presetRowQty {
+        font-size: 12px;
+        color: var(--text-muted);
+        white-space: nowrap;
+        min-width: 32px;
+        text-align: right;
+      }
+
+      .presetAddedBadge {
+        font-size: 12px;
+        color: #22c55e;
+        min-width: 32px;
+        text-align: center;
+        font-weight: 700;
+        opacity: 0;
+        transition: opacity 0.2s ease;
+      }
+
+      .presetAddedBadge.show {
+        opacity: 1;
+      }
+
+      .presetAddBtn {
+        background: linear-gradient(120deg, #16a34a, #22c55e);
+        padding: 5px 0;
+        font-size: 20px;
+        font-weight: 900;
+        margin: 0;
+        border-radius: 8px;
+        min-width: 36px;
+        line-height: 1;
+      }
+
+      .presetFilter {
+        width: 100%;
+        margin: 10px 0 2px;
+        padding: 9px 12px;
+        border-radius: 10px;
+        border: 1px solid #ffffff22;
+        background: #ffffff10;
+        color: var(--text-main);
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        appearance: none;
+        -webkit-appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23cbd5e1' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 12px center;
+        padding-right: 32px;
+        outline: none;
+        transition:
+          border 0.2s ease,
+          box-shadow 0.2s ease;
+      }
+
+      .presetFilter:focus {
+        border-color: #818cf8;
+        box-shadow: 0 0 0 3px #6366f13d;
+      }
+
+      .presetFilter option {
+        background: #1e293b;
+        color: var(--text-main);
+      }
+
+      @media (max-width: 700px) {
+        .panel {
+          padding: 18px 14px;
+        }
+
+        .row {
+          grid-template-columns: 1fr 78px 42px;
+        }
+
+        .grid {
+          grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+          gap: 12px;
+        }
+
+        .front {
+          font-size: 24px;
+        }
+
+        .back {
+          font-size: 12px;
+        }
+
+        .overlay {
+          align-items: center;
+          padding: 10px;
+        }
+
+        .bigCard {
+          width: calc(100vw - 20px);
+          max-width: calc(100vw - 20px);
+          max-height: calc(100dvh - 20px);
+          padding: 18px;
+          border-radius: 14px;
+        }
+
+        .bigCardContent {
+          font-size: 18px;
+          line-height: 1.45;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <div class="panel tabPanel">
+        <div class="tabHeader">
+          <div id="tabList" class="tabList"></div>
+          <button class="tabAdd" onclick="addTab()">+ Tab</button>
+        </div>
+      </div>
+
+      <div id="manageScreen" class="panel">
+        <h1 class="title">Lucky Card Draw</h1>
+        <p class="subtitle" id="manageSubtitle">
+          Tạo bộ thẻ của bạn và bắt đầu rút với hiệu ứng mượt hơn.
+        </p>
+
+        <div class="sectionTop">
+          <div class="chip" id="manageTotal">Tổng thẻ: 0</div>
+          <div class="chip" id="manageUnique">Loại thẻ: 0</div>
+        </div>
+
+        <div class="row header">
+          <div>Nội dung thẻ</div>
+          <div>Số lượng</div>
+          <div></div>
+        </div>
+
+        <div id="cardForm"></div>
+
+        <div class="btnRow manageControls" style="margin-top: 10px">
+          <button id="addRowBtn" class="add" onclick="addRow('', '', this)">
+            Thêm thẻ
+          </button>
+          <button
+            id="addPresetBtn"
+            class="ghost"
+            onclick="openPresetModal(this)"
+          >
+            Mẫu thẻ
+          </button>
+          <button
+            id="clearAllBtn"
+            class="warning"
+            onclick="clearAllCards(this)"
+          >
+            Xóa tất cả
+          </button>
+        </div>
+
+        <div class="btnRow" style="margin-top: 12px">
+          <button id="startGameBtn" class="start" onclick="startGame(this)">
+            Bắt đầu rút thẻ
+          </button>
+        </div>
+      </div>
+
+      <div id="drawScreen" class="panel" style="display: none">
+        <div class="toolbar">
+          <button id="backBtn" class="back-list" onclick="confirmBack(this)">
+            Trở về danh sách
+          </button>
+          <button
+            id="shuffleBtn"
+            class="shuffleBtn"
+            onclick="manualShuffle(this)"
+          >
+            Trộn lại
+          </button>
+          <button id="randomBtn" class="random" onclick="flipRandom(this)">
+            Rút ngẫu nhiên
+          </button>
+        </div>
+
+        <h2
+          class="title"
+          id="drawTitle"
+          style="font-size: clamp(24px, 3.2vw, 32px)"
+        >
+          Rút thẻ
+        </h2>
+
+        <div class="sectionTop">
+          <div class="chip" id="drawRemaining">Còn lại: 0</div>
+          <div class="chip" id="drawRemoved">Đã loại: 0</div>
+        </div>
+
+        <div class="progressTrack">
+          <div id="progressFill" class="progressFill"></div>
+        </div>
+
+        <div id="cardGrid" class="grid"></div>
+        <div id="action" class="btnRow"></div>
+
+        <div class="historyWrap">
+          <p class="historyTitle">Lịch sử rút gần nhất</p>
+          <div class="historyList" id="historyList"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <div id="presetModal" class="renameOverlay" aria-hidden="true">
+      <div class="presetCard">
+        <div class="presetHeader">
+          <p class="renameTitle" style="margin: 0">Thư viện thẻ mẫu</p>
+          <button class="presetCloseBtn" onclick="closePresetModal()">✕</button>
+        </div>
+        <p class="renameHint">Nhấn + để thêm thẻ vào bộ hiện tại</p>
+        <select
+          id="presetGroupFilter"
+          class="presetFilter"
+          onchange="onPresetGroupChange(this.value)"
+        ></select>
+        <div id="presetList"></div>
+        <div class="btnRow" style="margin-top: 14px; justify-content: flex-end">
+          <button class="ghost" onclick="closePresetModal()">Đóng</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="renameTabModal" class="renameOverlay" aria-hidden="true">
+      <div class="renameCard">
+        <p id="renameTitle" class="renameTitle">Sửa tên tab</p>
+        <p id="renameHint" class="renameHint">Nhập tên mới cho bộ bài</p>
+        <input
+          id="renameTabInput"
+          type="text"
+          maxlength="60"
+          placeholder="Tên tab"
+        />
+        <div class="btnRow" style="margin-top: 12px; justify-content: flex-end">
+          <button class="ghost" id="renameCancelBtn">Hủy</button>
+          <button class="start" id="renameSaveBtn">Lưu</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const manageScreen = document.getElementById("manageScreen");
+      const drawScreen = document.getElementById("drawScreen");
+      const tabList = document.getElementById("tabList");
+      const cardForm = document.getElementById("cardForm");
+      const cardGrid = document.getElementById("cardGrid");
+      const action = document.getElementById("action");
+      const historyList = document.getElementById("historyList");
+      const drawRemaining = document.getElementById("drawRemaining");
+      const drawRemoved = document.getElementById("drawRemoved");
+      const manageTotal = document.getElementById("manageTotal");
+      const manageUnique = document.getElementById("manageUnique");
+      const manageSubtitle = document.getElementById("manageSubtitle");
+      const drawTitle = document.getElementById("drawTitle");
+      const progressFill = document.getElementById("progressFill");
+      const toast = document.getElementById("toast");
+      const addRowBtn = document.getElementById("addRowBtn");
+      const addPresetBtn = document.getElementById("addPresetBtn");
+      const clearAllBtn = document.getElementById("clearAllBtn");
+      const startGameBtn = document.getElementById("startGameBtn");
+      const backBtn = document.getElementById("backBtn");
+      const shuffleBtn = document.getElementById("shuffleBtn");
+      const randomBtn = document.getElementById("randomBtn");
+      const renameTabModal = document.getElementById("renameTabModal");
+      const renameTitle = document.getElementById("renameTitle");
+      const renameHint = document.getElementById("renameHint");
+      const renameTabInput = document.getElementById("renameTabInput");
+      const renameCancelBtn = document.getElementById("renameCancelBtn");
+      const renameSaveBtn = document.getElementById("renameSaveBtn");
+      const presetModal = document.getElementById("presetModal");
+
+      const STORAGE_KEY = "lucky-card-tab-state";
+      const MAX_TAB_COUNT = 12;
+
+      let tabs = [];
+      let activeTabId = null;
+      let toastTimer = null;
+      let closeResultOverlayHandler = null;
+      let editingTabId = null;
+      let tabModalMode = "rename";
+      let pendingTabDefaultName = "";
+
+      function createTab(name = "") {
+        const nextIndex = tabs.length + 1;
+
+        return {
+          id: `tab-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+          name: name || `Bộ bài ${nextIndex}`,
+          view: "manage",
+          cards: [],
+          deck: [],
+          openedIndex: null,
+          drawHistory: [],
+          lastRemovedCard: null,
+          initialDeckSize: 0,
+          started: false,
+          resultText: "",
+        };
+      }
+
+      function createStarterTabs() {
+        const drinkingTab = createTab("Bộ 1 - Drinking Beer");
+        drinkingTab.cards = [
+          { name: "Uống 1 ngụm", qty: 4 },
+          { name: "Uống 2 ngụm", qty: 3 },
+          { name: "Chỉ định 1 người uống", qty: 3 },
+          { name: "Tất cả cùng uống", qty: 2 },
+          { name: "Kể 1 bí mật vui", qty: 2 },
+          { name: "Nhảy 10 giây rồi uống", qty: 2 },
+          { name: "Đổi chỗ ngồi với người bên cạnh", qty: 1 },
+          { name: "Miễn uống 1 lượt", qty: 2 },
+        ];
+
+        const coupleTab = createTab("Bộ 2 - Cặp đôi lãng mạn 18+");
+        coupleTab.cards = [
+          { name: "Nói 1 điều bạn thấy cuốn hút ở đối phương", qty: 3 },
+          { name: "Nắm tay 30 giây và nhìn vào mắt nhau", qty: 3 },
+          { name: "Thì thầm 1 lời khen ngọt ngào", qty: 3 },
+          { name: "Ôm nhau 20 giây", qty: 2 },
+          { name: "Hôn má đối phương", qty: 2 },
+          { name: "Trả lời 1 câu hỏi riêng tư nhẹ nhàng", qty: 2 },
+          { name: "Mô tả buổi hẹn hò mơ ước của bạn", qty: 2 },
+          { name: "Đặc quyền: bỏ qua 1 thử thách", qty: 1 },
+        ];
+
+        return [drinkingTab, coupleTab];
+      }
+
+      function normalizeTab(rawTab, index) {
+        return {
+          id: rawTab?.id || `tab-${Date.now()}-${index}`,
+          name: rawTab?.name || `Bộ bài ${index + 1}`,
+          view: rawTab?.view === "draw" ? "draw" : "manage",
+          cards: Array.isArray(rawTab?.cards)
+            ? rawTab.cards
+                .map((item) => ({
+                  name: String(item?.name || "").trim(),
+                  qty: Number.parseInt(item?.qty, 10) || 0,
+                }))
+                .filter((item) => item.name && item.qty > 0)
+            : [],
+          deck: Array.isArray(rawTab?.deck) ? rawTab.deck.map(String) : [],
+          openedIndex:
+            Number.isInteger(rawTab?.openedIndex) && rawTab.openedIndex >= 0
+              ? rawTab.openedIndex
+              : null,
+          drawHistory: Array.isArray(rawTab?.drawHistory)
+            ? rawTab.drawHistory.map(String)
+            : [],
+          lastRemovedCard:
+            rawTab?.lastRemovedCard &&
+            typeof rawTab.lastRemovedCard === "object"
+              ? {
+                  value: String(rawTab.lastRemovedCard.value || ""),
+                  index: Number.parseInt(rawTab.lastRemovedCard.index, 10) || 0,
+                }
+              : null,
+          initialDeckSize: Number.parseInt(rawTab?.initialDeckSize, 10) || 0,
+          started: Boolean(rawTab?.started),
+          resultText: String(rawTab?.resultText || ""),
+        };
+      }
+
+      function isSameCards(prevCards, nextCards) {
+        if (prevCards.length !== nextCards.length) return false;
+
+        for (let i = 0; i < prevCards.length; i += 1) {
+          if (prevCards[i].name !== nextCards[i].name) return false;
+          if (prevCards[i].qty !== nextCards[i].qty) return false;
+        }
+
+        return true;
+      }
+
+      function loadState() {
+        const raw = localStorage.getItem(STORAGE_KEY);
+
+        if (!raw) {
+          tabs = createStarterTabs();
+          activeTabId = tabs[0].id;
+          saveState();
+          return;
+        }
+
+        try {
+          const parsed = JSON.parse(raw);
+          const parsedTabs = Array.isArray(parsed?.tabs)
+            ? parsed.tabs.map((tab, index) => normalizeTab(tab, index))
+            : [];
+
+          tabs = parsedTabs.length > 0 ? parsedTabs : [createTab("Bộ bài 1")];
+
+          const hasActive = tabs.some((tab) => tab.id === parsed?.activeTabId);
+          activeTabId = hasActive ? parsed.activeTabId : tabs[0].id;
+        } catch (error) {
+          console.error("[TabState] loadState failed", { error });
+          tabs = createStarterTabs();
+          activeTabId = tabs[0].id;
+        }
+
+        saveState();
+      }
+
+      function saveState() {
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify({
+            activeTabId,
+            tabs,
+          }),
+        );
+      }
+
+      function getActiveTab() {
+        return tabs.find((tab) => tab.id === activeTabId) || tabs[0];
+      }
+
+      function getTabById(tabId) {
+        return tabs.find((tab) => tab.id === tabId) || null;
+      }
+
+      function getTabIdFromSource(source) {
+        if (typeof source === "string") return source;
+        if (source && source.dataset && source.dataset.tabId)
+          return source.dataset.tabId;
+        return activeTabId;
+      }
+
+      function getActionTab(source) {
+        const sourceTabId = getTabIdFromSource(source);
+        if (!sourceTabId || sourceTabId !== activeTabId) return null;
+        return getTabById(sourceTabId);
+      }
+
+      function bindManageActions(tabId) {
+        addRowBtn.dataset.tabId = tabId;
+        addPresetBtn.dataset.tabId = tabId;
+        clearAllBtn.dataset.tabId = tabId;
+        startGameBtn.dataset.tabId = tabId;
+      }
+
+      function bindDrawActions(tabId) {
+        backBtn.dataset.tabId = tabId;
+        shuffleBtn.dataset.tabId = tabId;
+        randomBtn.dataset.tabId = tabId;
+      }
+
+      function escapeHtml(text) {
+        return String(text)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#39;");
+      }
+
+      function showToast(message) {
+        toast.textContent = message;
+        toast.classList.add("show");
+
+        if (toastTimer) clearTimeout(toastTimer);
+
+        toastTimer = setTimeout(() => {
+          toast.classList.remove("show");
+        }, 1600);
+      }
+
+      function closeResultOverlay() {
+        if (typeof closeResultOverlayHandler === "function") {
+          closeResultOverlayHandler();
+          return;
+        }
+
+        const existingOverlay = document.getElementById("drawResultOverlay");
+        if (existingOverlay) existingOverlay.remove();
+      }
+
+      function normalizeTabName(name, fallbackName) {
+        const safeName = String(name || "").trim();
+        return safeName || fallbackName;
+      }
+
+      function renderTabs() {
+        tabList.innerHTML = tabs
+          .map((tab, index) => {
+            const activeClass = tab.id === activeTabId ? "active" : "";
+            const disableDelete = tabs.length === 1 ? "disabled" : "";
+
+            return `
+              <div class="tabItem ${activeClass}">
+                <button class="tabSwitch" onclick="switchTab('${escapeHtml(tab.id)}')">${escapeHtml(tab.name)}</button>
+                <button class="tabEdit" onclick="openRenameTabModal('${escapeHtml(tab.id)}')" title="Sửa tên tab">✎</button>
+                <button class="tabDelete" onclick="deleteTab('${escapeHtml(tab.id)}')" ${disableDelete} title="Xóa tab">✕</button>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      function updateTabLabels() {
+        const activeTab = getActiveTab();
+        manageSubtitle.textContent = `Đang chỉnh tab: ${activeTab.name}`;
+        drawTitle.textContent = `Rút thẻ - ${activeTab.name}`;
+      }
+
+      function addTab() {
+        if (tabs.length >= MAX_TAB_COUNT) {
+          showToast(`Tối đa ${MAX_TAB_COUNT} tab`);
+          return;
+        }
+
+        const nextName = `Bộ bài ${tabs.length + 1}`;
+        openRenameTabModal(null, {
+          mode: "create",
+          initialName: nextName,
+          fallbackName: nextName,
+        });
+      }
+
+      function openRenameTabModal(tabId, options = {}) {
+        if (options.mode === "create") {
+          tabModalMode = "create";
+          editingTabId = null;
+          pendingTabDefaultName = options.fallbackName || "Bộ bài mới";
+          renameTitle.textContent = "Tạo tab mới";
+          renameHint.textContent = "Nhập tên cho tab mới";
+          renameSaveBtn.textContent = "Tạo tab";
+          renameTabInput.value = options.initialName || pendingTabDefaultName;
+        } else {
+          const targetTab = tabs.find((tab) => tab.id === tabId);
+          if (!targetTab) return;
+
+          tabModalMode = "rename";
+          editingTabId = tabId;
+          pendingTabDefaultName = targetTab.name;
+          renameTitle.textContent = "Sửa tên tab";
+          renameHint.textContent = "Nhập tên mới cho bộ bài";
+          renameSaveBtn.textContent = "Lưu tên";
+          renameTabInput.value = targetTab.name;
+        }
+
+        renameTabModal.classList.add("open");
+        renameTabModal.setAttribute("aria-hidden", "false");
+
+        requestAnimationFrame(() => {
+          renameTabInput.focus();
+          renameTabInput.select();
+        });
+      }
+
+      function closeRenameTabModal() {
+        editingTabId = null;
+        tabModalMode = "rename";
+        pendingTabDefaultName = "";
+        renameTabModal.classList.remove("open");
+        renameTabModal.setAttribute("aria-hidden", "true");
+      }
+
+      function renameTab() {
+        const normalizedName = normalizeTabName(
+          renameTabInput.value,
+          pendingTabDefaultName || "Bộ bài mới",
+        );
+
+        if (tabModalMode === "create") {
+          const newTab = createTab(normalizedName);
+          tabs.push(newTab);
+          activeTabId = newTab.id;
+          saveState();
+          renderTabs();
+          router();
+          closeRenameTabModal();
+          showToast("Đã tạo tab mới");
+          return;
+        }
+
+        if (!editingTabId) {
+          closeRenameTabModal();
+          return;
+        }
+
+        const targetTab = tabs.find((tab) => tab.id === editingTabId);
+        if (!targetTab) {
+          closeRenameTabModal();
+          return;
+        }
+
+        targetTab.name = normalizedName;
+        saveState();
+        renderTabs();
+        updateTabLabels();
+        closeRenameTabModal();
+        showToast("Đã đổi tên tab");
+      }
+
+      function deleteTab(tabId) {
+        if (tabs.length === 1) {
+          showToast("Cần ít nhất 1 tab");
+          return;
+        }
+
+        const targetTab = tabs.find((tab) => tab.id === tabId);
+        if (!targetTab) return;
+
+        if (!confirm(`Xóa tab '${targetTab.name}'?`)) return;
+
+        tabs = tabs.filter((tab) => tab.id !== tabId);
+
+        if (!tabs.some((tab) => tab.id === activeTabId)) {
+          activeTabId = tabs[0].id;
+        }
+
+        saveState();
+        renderTabs();
+        router();
+        showToast("Đã xóa tab");
+      }
+
+      function switchTab(tabId) {
+        if (!tabs.some((tab) => tab.id === tabId)) return;
+
+        if (manageScreen.style.display !== "none") {
+          updateData();
+        }
+
+        closeResultOverlay();
+
+        activeTabId = tabId;
+        saveState();
+        renderTabs();
+        router();
+      }
+
+      function updateManageStats() {
+        const activeTab = getActiveTab();
+        const total = activeTab.cards.reduce((sum, item) => sum + item.qty, 0);
+        manageTotal.textContent = `Tổng thẻ: ${total}`;
+        manageUnique.textContent = `Loại thẻ: ${activeTab.cards.length}`;
+      }
+
+      function updateDrawStats() {
+        const activeTab = getActiveTab();
+        const removed = Math.max(
+          activeTab.initialDeckSize - activeTab.deck.length,
+          0,
+        );
+        drawRemaining.textContent = `Còn lại: ${activeTab.deck.length}`;
+        drawRemoved.textContent = `Đã loại: ${removed}`;
+
+        const rate = activeTab.initialDeckSize
+          ? (removed / activeTab.initialDeckSize) * 100
+          : 0;
+        progressFill.style.width = `${rate}%`;
+      }
+
+      function updateHistory() {
+        const activeTab = getActiveTab();
+
+        if (activeTab.drawHistory.length === 0) {
+          historyList.innerHTML = `<div class="historyItem">Chưa có lượt rút</div>`;
+          return;
+        }
+
+        historyList.innerHTML = activeTab.drawHistory
+          .slice(-12)
+          .reverse()
+          .map((item) => `<div class="historyItem">${escapeHtml(item)}</div>`)
+          .join("");
+      }
+
+      function router() {
+        const activeTab = getActiveTab();
+
+        if (activeTab.view === "draw") {
+          showDraw(false);
+        } else {
+          showManage(false);
+        }
+      }
+
+      function showManage(shouldSaveView = true) {
+        const activeTab = getActiveTab();
+        closeResultOverlay();
+        manageScreen.style.display = "block";
+        drawScreen.style.display = "none";
+
+        if (shouldSaveView) {
+          activeTab.view = "manage";
+          saveState();
+        }
+
+        bindManageActions(activeTab.id);
+        updateTabLabels();
+        loadForm();
+        updateManageStats();
+      }
+
+      function showDraw(shouldSaveView = true) {
+        const activeTab = getActiveTab();
+        closeResultOverlay();
+        manageScreen.style.display = "none";
+        drawScreen.style.display = "block";
+
+        if (shouldSaveView) {
+          activeTab.view = "draw";
+          saveState();
+        }
+
+        bindDrawActions(activeTab.id);
+        updateTabLabels();
+
+        renderGrid();
+        renderAction();
+        updateHistory();
+        updateDrawStats();
+        shuffleAnimation();
+      }
+
+      function addRow(name = "", qty = "", source = null) {
+        const actionTab = getActionTab(source);
+        if (source && !actionTab) return;
+
+        const div = document.createElement("div");
+        div.className = "row";
+
+        div.innerHTML = `
+          <input placeholder="Tên thẻ" value="${escapeHtml(name)}">
+          <input type="number" min="1" placeholder="SL" value="${escapeHtml(qty)}">
+          <button class="delete">✕</button>
+        `;
+
+        div.querySelector("button").onclick = () => {
+          div.remove();
+          updateData();
+          updateManageStats();
+        };
+
+        cardForm.appendChild(div);
+      }
+
+      function loadForm() {
+        const activeTab = getActiveTab();
+        cardForm.innerHTML = "";
+
+        if (activeTab.cards.length === 0) addRow("", "");
+
+        activeTab.cards.forEach((item) => {
+          addRow(item.name, item.qty);
+        });
+      }
+
+      function updateData() {
+        const activeTab = getActiveTab();
+        const rows = document.querySelectorAll("#cardForm .row");
+        const nextCards = [];
+
+        rows.forEach((row) => {
+          const name = row.children[0].value.trim();
+          const qty = Number.parseInt(row.children[1].value, 10);
+
+          if (name && qty > 0) {
+            nextCards.push({ name, qty });
+          }
+        });
+
+        const hasChanged = !isSameCards(activeTab.cards, nextCards);
+        activeTab.cards = nextCards;
+
+        if (hasChanged) {
+          activeTab.started = false;
+          activeTab.deck = [];
+          activeTab.openedIndex = null;
+          activeTab.drawHistory = [];
+          activeTab.lastRemovedCard = null;
+          activeTab.initialDeckSize = 0;
+          activeTab.resultText = "";
+        }
+
+        saveState();
+      }
+
+      cardForm.addEventListener("input", () => {
+        updateData();
+        updateManageStats();
+      });
+
+      const PRESET_LIBRARY = [
+        {
+          group: "Uống bia / Drinking",
+          items: [
+            { name: "Uống 1 ngụm", qty: 4 },
+            { name: "Uống 2 ngụm", qty: 3 },
+            { name: "Chỉ định 1 người uống", qty: 3 },
+            { name: "Tất cả cùng uống", qty: 2 },
+            { name: "Kể 1 bí mật vui", qty: 2 },
+            { name: "Nhảy 10 giây rồi uống", qty: 2 },
+            { name: "Đổi chỗ ngồi với người bên cạnh", qty: 1 },
+            { name: "Miễn uống 1 lượt", qty: 2 },
+          ],
+        },
+        {
+          group: "Cặp đôi lãng mạn 18+",
+          items: [
+            { name: "Nói 1 điều bạn thấy cuốn hút ở đối phương", qty: 3 },
+            { name: "Nắm tay 30 giây và nhìn vào mắt nhau", qty: 3 },
+            { name: "Thì thầm 1 lời khen ngọt ngào", qty: 3 },
+            { name: "Ôm nhau 20 giây", qty: 2 },
+            { name: "Hôn má đối phương", qty: 2 },
+            { name: "Trả lời 1 câu hỏi riêng tư nhẹ nhàng", qty: 2 },
+            { name: "Mô tả buổi hẹn hò mơ ước của bạn", qty: 2 },
+            { name: "Đặc quyền: bỏ qua 1 thử thách", qty: 1 },
+          ],
+        },
+        {
+          group: "Quà tặng / Phần thưởng",
+          items: [
+            { name: "Voucher 50K", qty: 2 },
+            { name: "Voucher 100K", qty: 1 },
+            { name: "Áo Neo-Match", qty: 1 },
+            { name: "Bình nước", qty: 2 },
+            { name: "Móc khóa", qty: 3 },
+            { name: "Mũ lưỡi trai", qty: 1 },
+          ],
+        },
+        {
+          group: "Mini game / Thử thách",
+          items: [
+            { name: "Hát 1 câu bất kỳ", qty: 3 },
+            { name: "Nhảy 15 giây", qty: 2 },
+            { name: "Bắt chước người ngồi bên phải", qty: 2 },
+            { name: "Nói 1 điều thật về bản thân", qty: 3 },
+            { name: "Chụp ảnh cùng mọi người", qty: 1 },
+            { name: "Thử thách từ chối: miễn 1 vòng", qty: 2 },
+          ],
+        },
+      ];
+
+      let presetSourceTabId = null;
+      let activePresetGroup = "all";
+
+      function buildPresetFilterOptions() {
+        const select = document.getElementById("presetGroupFilter");
+        if (!select) return;
+
+        select.innerHTML = [
+          `<option value="all">✨ Tất cả chủ đề (${PRESET_LIBRARY.reduce((s, g) => s + g.items.length, 0)} thẻ)</option>`,
+          ...PRESET_LIBRARY.map(
+            (group, gi) =>
+              `<option value="${gi}">${escapeHtml(group.group)} (${group.items.length} thẻ)</option>`,
+          ),
+        ].join("");
+
+        select.value = activePresetGroup;
+      }
+
+      function onPresetGroupChange(value) {
+        activePresetGroup = value;
+        renderPresetList();
+      }
+
+      function openPresetModal(source) {
+        const activeTab = getActionTab(source);
+        if (!activeTab) return;
+
+        presetSourceTabId = activeTab.id;
+        activePresetGroup = "all";
+        buildPresetFilterOptions();
+        renderPresetList();
+        presetModal.classList.add("open");
+        presetModal.setAttribute("aria-hidden", "false");
+      }
+
+      function closePresetModal() {
+        presetSourceTabId = null;
+        presetModal.classList.remove("open");
+        presetModal.setAttribute("aria-hidden", "true");
+      }
+
+      function renderPresetList() {
+        const listEl = document.getElementById("presetList");
+        const groupsToRender =
+          activePresetGroup === "all"
+            ? PRESET_LIBRARY.map((group, gi) => ({ group, gi }))
+            : [
+                {
+                  group: PRESET_LIBRARY[Number(activePresetGroup)],
+                  gi: Number(activePresetGroup),
+                },
+              ];
+
+        const showGroupTitle = activePresetGroup === "all";
+
+        listEl.innerHTML = groupsToRender
+          .filter(({ group }) => Boolean(group))
+          .map(
+            ({ group, gi }) => `
+            ${showGroupTitle ? `<p class="presetGroupTitle">${escapeHtml(group.group)}</p>` : ""}
+            ${group.items
+              .map(
+                (item, ii) => `
+              <div class="presetRow" id="preset-row-${gi}-${ii}">
+                <span class="presetRowName">${escapeHtml(item.name)}</span>
+                <span class="presetRowQty">x${item.qty}</span>
+                <span class="presetAddedBadge" id="preset-badge-${gi}-${ii}"></span>
+                <button class="presetAddBtn" onclick="addPresetItem(${gi},${ii})">+</button>
+              </div>`,
+              )
+              .join("")}
+          `,
+          )
+          .join("");
+      }
+
+      function addPresetItem(groupIndex, itemIndex) {
+        if (!presetSourceTabId || presetSourceTabId !== activeTabId) return;
+
+        const group = PRESET_LIBRARY[groupIndex];
+        if (!group) return;
+
+        const item = group.items[itemIndex];
+        if (!item) return;
+
+        addRow(item.name, item.qty);
+        updateData();
+        updateManageStats();
+
+        const badge = document.getElementById(
+          `preset-badge-${groupIndex}-${itemIndex}`,
+        );
+        if (badge) {
+          const current = Number.parseInt(badge.dataset.count || "0", 10) + 1;
+          badge.dataset.count = String(current);
+          badge.textContent = `+${current}`;
+          badge.classList.add("show");
+        }
+
+        showToast(`Đã thêm: ${item.name}`);
+      }
+
+      function clearAllCards(source) {
+        const activeTab = getActionTab(source);
+        if (!activeTab) return;
+
+        if (!confirm("Xóa toàn bộ danh sách thẻ?")) return;
+
+        activeTab.cards = [];
+        activeTab.started = false;
+        activeTab.deck = [];
+        activeTab.openedIndex = null;
+        activeTab.drawHistory = [];
+        activeTab.lastRemovedCard = null;
+        activeTab.initialDeckSize = 0;
+        activeTab.resultText = "";
+        saveState();
+        loadForm();
+        updateManageStats();
+        showToast("Đã xóa danh sách thẻ");
+      }
+
+      function startGame(source) {
+        const activeTab = getActionTab(source);
+        if (!activeTab) return;
+
+        updateData();
+
+        if (activeTab.cards.length === 0) {
+          alert("Vui lòng thêm thẻ hợp lệ trước khi bắt đầu");
+          return;
+        }
+
+        buildDeckForTab(activeTab);
+        saveState();
+        showDraw();
+      }
+
+      function buildDeckForTab(tab) {
+        tab.deck = [];
+
+        tab.cards.forEach((item) => {
+          for (let i = 0; i < item.qty; i += 1) {
+            tab.deck.push(item.name);
+          }
+        });
+
+        tab.initialDeckSize = tab.deck.length;
+        tab.openedIndex = null;
+        tab.drawHistory = [];
+        tab.lastRemovedCard = null;
+        tab.started = true;
+        tab.resultText = "";
+        shuffle(tab.deck);
+      }
+
+      function restartDeck(source) {
+        const activeTab = getActionTab(source);
+        if (!activeTab) return;
+
+        if (activeTab.cards.length === 0) {
+          showToast("Tab này chưa có danh sách thẻ");
+          return;
+        }
+
+        buildDeckForTab(activeTab);
+        saveState();
+        renderGrid(true);
+        renderAction();
+        updateHistory();
+        updateDrawStats();
+        shuffleAnimation();
+        showToast("Đã chơi lại bộ thẻ");
+      }
+
+      function shuffle(arr) {
+        for (let i = arr.length - 1; i > 0; i -= 1) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+      }
+
+      function shuffleAnimation() {
+        const cards = Array.from(cardGrid.querySelectorAll(".card"));
+        if (cards.length === 0) return;
+
+        const gridRect = cardGrid.getBoundingClientRect();
+        const centerX = gridRect.left + gridRect.width / 2;
+        const centerY = gridRect.top + gridRect.height / 2;
+
+        cards.forEach((element) => {
+          const rect = element.getBoundingClientRect();
+          const cardCenterX = rect.left + rect.width / 2;
+          const cardCenterY = rect.top + rect.height / 2;
+
+          const offsetX = centerX - cardCenterX;
+          const offsetY = centerY - cardCenterY;
+          const rotateDeg = (Math.random() * 12 - 6).toFixed(2);
+
+          element.style.setProperty("--gather-x", `${offsetX}px`);
+          element.style.setProperty("--gather-y", `${offsetY}px`);
+          element.style.setProperty("--gather-rot", `${rotateDeg}deg`);
+
+          element.classList.remove("shuffle");
+
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              element.classList.add("shuffle");
+            });
+          });
+
+          setTimeout(() => {
+            element.classList.remove("shuffle");
+            element.style.removeProperty("--gather-x");
+            element.style.removeProperty("--gather-y");
+            element.style.removeProperty("--gather-rot");
+          }, 790);
+        });
+      }
+
+      function renderGrid() {
+        const activeTab = getActiveTab();
+
+        if (!activeTab.started) {
+          cardGrid.innerHTML =
+            "<div class='chip' style='grid-column:1/-1'>Tab chưa có phiên chơi. Vào danh sách và bấm 'Bắt đầu rút thẻ'.</div>";
+          return;
+        }
+
+        if (activeTab.deck.length === 0) {
+          cardGrid.innerHTML =
+            "<div class='chip' style='grid-column:1/-1'>Bộ thẻ đã hết. Quay lại danh sách để tạo vòng mới.</div>";
+          return;
+        }
+
+        cardGrid.innerHTML = activeTab.deck
+          .map(
+            (name, index) => `
+            <div class="card ${activeTab.openedIndex === index ? "flip" : ""}" onclick="flipCard(${index}, '${activeTab.id}')" id="card${index}" style="animation-delay:${index * 0.02}s">
+              <div class="inner">
+                <div class="front">🎴</div>
+                <div class="back">${escapeHtml(name)}</div>
+              </div>
+            </div>
+          `,
+          )
+          .join("");
+      }
+
+      function renderAction() {
+        const activeTab = getActiveTab();
+        const canUndo = Boolean(activeTab.lastRemovedCard);
+
+        if (activeTab.started === false) {
+          action.innerHTML = "";
+          return;
+        }
+
+        if (activeTab.openedIndex === null) {
+          if (activeTab.deck.length === 0) {
+            action.innerHTML = `
+              <button class="start" onclick="restartDeck('${activeTab.id}')">Chơi lại bộ thẻ</button>
+              ${canUndo ? `<button class="undo" onclick="undoRemove('${activeTab.id}')">Hoàn tác lần loại gần nhất</button>` : ""}
+            `;
+            return;
+          }
+
+          action.innerHTML = canUndo
+            ? `<button class="undo" onclick="undoRemove('${activeTab.id}')">Hoàn tác lần loại gần nhất</button>`
+            : "";
+          return;
+        }
+
+        action.innerHTML = "";
+      }
+
+      function flipCard(index, source) {
+        const activeTab = getActionTab(source);
+        if (!activeTab) return;
+
+        if (
+          !activeTab.started ||
+          activeTab.openedIndex !== null ||
+          !activeTab.deck[index]
+        )
+          return;
+
+        const sourceTabId = activeTab.id;
+
+        activeTab.openedIndex = index;
+
+        const cardNode = document.getElementById(`card${index}`);
+        if (cardNode) cardNode.classList.add("flip");
+
+        const value = activeTab.deck[index];
+        activeTab.resultText = `Bạn rút được: ${value}`;
+        activeTab.drawHistory.push(value);
+        saveState();
+        updateHistory();
+
+        setTimeout(() => {
+          if (activeTabId === sourceTabId) {
+            showBigCard(value, sourceTabId);
+          }
+        }, 460);
+
+        renderAction();
+      }
+
+      function showBigCard(text, sourceTabId) {
+        if (sourceTabId !== activeTabId) return;
+
+        closeResultOverlay();
+
+        const overlay = document.createElement("div");
+        overlay.id = "drawResultOverlay";
+        overlay.className = "overlay";
+
+        const closeOverlay = () => {
+          overlay.remove();
+          globalThis.removeEventListener("keydown", onEsc);
+          closeResultOverlayHandler = null;
+        };
+
+        closeResultOverlayHandler = closeOverlay;
+
+        overlay.innerHTML = `
+          <div class="bigCard" role="dialog" aria-modal="true">
+            <p class="bigCardTitle">Kết quả rút thẻ</p>
+            <div class="bigCardContent">${escapeHtml(text)}</div>
+            <div class="btnRow">
+              <button class="keep" id="keepModalBtn">Giữ lại và trộn</button>
+              <button class="remove" id="removeModalBtn">Loại thẻ</button>
+            </div>
+          </div>
+        `;
+
+        overlay.addEventListener("click", (event) => {
+          if (event.target === overlay) {
+            event.stopPropagation();
+          }
+        });
+
+        const keepModalBtn = overlay.querySelector("#keepModalBtn");
+        const removeModalBtn = overlay.querySelector("#removeModalBtn");
+
+        if (keepModalBtn) {
+          keepModalBtn.onclick = () => {
+            keep(sourceTabId);
+            closeOverlay();
+          };
+        }
+
+        if (removeModalBtn) {
+          removeModalBtn.onclick = () => {
+            removeCard(sourceTabId);
+            closeOverlay();
+          };
+        }
+
+        const onEsc = (event) => {
+          if (event.key === "Escape") {
+            closeOverlay();
+          }
+        };
+
+        globalThis.addEventListener("keydown", onEsc);
+        document.body.appendChild(overlay);
+      }
+
+      function keep(source) {
+        const activeTab = getActionTab(source);
+        if (!activeTab) return;
+
+        if (activeTab.openedIndex === null) return;
+
+        activeTab.openedIndex = null;
+        shuffle(activeTab.deck);
+        activeTab.resultText = "";
+        saveState();
+        renderGrid(true);
+        shuffleAnimation();
+
+        renderAction();
+        updateDrawStats();
+        showToast("Đã giữ lại thẻ và trộn bộ");
+      }
+
+      function removeCard(source) {
+        const activeTab = getActionTab(source);
+        if (!activeTab) return;
+
+        if (
+          activeTab.openedIndex === null ||
+          !activeTab.deck[activeTab.openedIndex]
+        )
+          return;
+
+        activeTab.lastRemovedCard = {
+          value: activeTab.deck[activeTab.openedIndex],
+          index: activeTab.openedIndex,
+        };
+
+        activeTab.deck.splice(activeTab.openedIndex, 1);
+        activeTab.openedIndex = null;
+        activeTab.resultText = "Thẻ đã bị loại khỏi bộ";
+        saveState();
+
+        renderGrid(true);
+        renderAction();
+        updateDrawStats();
+
+        if (activeTab.deck.length === 0) {
+          showToast("Bộ thẻ đã rỗng");
+        } else {
+          showToast("Đã loại thẻ thành công");
+        }
+      }
+
+      function undoRemove(source) {
+        const activeTab = getActionTab(source);
+        if (!activeTab) return;
+
+        if (!activeTab.lastRemovedCard) return;
+
+        const restoredIndex = Math.min(
+          activeTab.lastRemovedCard.index,
+          activeTab.deck.length,
+        );
+        activeTab.deck.splice(
+          restoredIndex,
+          0,
+          activeTab.lastRemovedCard.value,
+        );
+
+        activeTab.lastRemovedCard = null;
+        saveState();
+        renderGrid(true);
+        updateDrawStats();
+        renderAction();
+        showToast("Đã hoàn tác lượt loại thẻ");
+      }
+
+      function manualShuffle(source) {
+        const activeTab = getActionTab(source);
+        if (!activeTab) return;
+
+        if (
+          !activeTab.started ||
+          activeTab.deck.length <= 1 ||
+          activeTab.openedIndex !== null
+        )
+          return;
+
+        shuffle(activeTab.deck);
+        activeTab.resultText = "Đã trộn lại bộ thẻ";
+        saveState();
+        renderGrid(true);
+        shuffleAnimation();
+        showToast("Đã trộn ngẫu nhiên");
+      }
+
+      function flipRandom(source) {
+        const activeTab = getActionTab(source);
+        if (!activeTab) return;
+
+        if (
+          !activeTab.started ||
+          activeTab.openedIndex !== null ||
+          activeTab.deck.length === 0
+        )
+          return;
+
+        const sourceTabId = activeTab.id;
+
+        const randomIndex = Math.floor(Math.random() * activeTab.deck.length);
+        const cardNode = document.getElementById(`card${randomIndex}`);
+
+        if (cardNode) {
+          cardNode.classList.add("focusPulse");
+          cardNode.scrollIntoView({ behavior: "smooth", block: "center" });
+
+          setTimeout(() => {
+            if (activeTabId !== sourceTabId) return;
+            cardNode.classList.remove("focusPulse");
+            flipCard(randomIndex, sourceTabId);
+          }, 260);
+        } else {
+          flipCard(randomIndex, sourceTabId);
+        }
+      }
+
+      function confirmBack(source) {
+        const activeTab = getActionTab(source);
+        if (!activeTab) return;
+
+        if (!confirm("Bạn có chắc muốn quay lại danh sách?")) return;
+        showManage();
+      }
+
+      renameCancelBtn.onclick = closeRenameTabModal;
+      renameSaveBtn.onclick = renameTab;
+
+      presetModal.addEventListener("click", (event) => {
+        if (event.target === presetModal) {
+          closePresetModal();
+        }
+      });
+
+      renameTabModal.addEventListener("click", (event) => {
+        if (event.target === renameTabModal) {
+          closeRenameTabModal();
+        }
+      });
+
+      renameTabInput.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+          renameTab();
+        }
+
+        if (event.key === "Escape") {
+          closeRenameTabModal();
+        }
+      });
+
+      loadState();
+      renderTabs();
+      router();
+    </script>
+  </body>
+</html>
