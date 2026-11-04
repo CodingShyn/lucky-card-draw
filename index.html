@@ -1046,7 +1046,81 @@
           { name: "Đặc quyền: bỏ qua 1 thử thách", qty: 1 },
         ];
 
-        return [drinkingTab, coupleTab];
+        const sexWinTab = createTab("Bộ 3 - Đánh bài có thưởng 18+");
+        sexWinTab.cards = [
+          {
+            name: "Cởi 1 món đồ bất kỳ trên người partner bất kỳ xuống",
+            qty: 3,
+          },
+          { name: "Bạn được mỗi người lì xì 20K", qty: 3 },
+          {
+            name: "Yêu cầu 1 partner bất kỳ phục vụ bạn trong 1 phút theo yêu cầu của bạn (trừ thâm nhập vào vùng cấm)",
+            qty: 3,
+          },
+          {
+            name: "Bạn trở thành nữ hoàng trong 1 phút 30 giây và được quyền yêu cầu mọi người làm bất cứ điều gì (trừ thâm nhập vào vùng cấm)",
+            qty: 2,
+          },
+          {
+            name: "Bạn được thêm 1 lần rút thăm để nhận phần thưởng + 10K từ mỗi người",
+            qty: 1,
+          },
+          { name: "Mọi người uống 1 ly trừ bạn", qty: 2 },
+          {
+            name: "Bắt đối phương tự kích thích bạn trong 10s bằng cách sử dụng tay",
+            qty: 2,
+          },
+          { name: "Đặc quyền: bỏ qua 1 hình phạt", qty: 2 },
+          {
+            name: "Bạn được yêu cầu 1 partner thực hiện thay bạn 1 hình phạt trong lần sau nếu không được lì xì bạn 10k",
+            qty: 2,
+          },
+        ];
+
+        const sexLoseTab = createTab("Bộ 3 - Đánh bài có phạt 18+");
+        sexLoseTab.cards = [
+          { name: "Bạn phải cởi 1 món đồ bất kỳ xuống", qty: 3 },
+          {
+            name: "Chọn 1 partner bất kỳ và k/ích th\í-ch họ trong vòng 10s bằng tay của bạn bất kỳ chỗ nào bạn muốn",
+            qty: 2,
+          },
+          {
+            name: "Bạn phải nhảy (hoặc bất kỳ cách gì) k/ích th\í-ch các partner còn lại trong 1 phút (nếu không kích thích thì phải uống 1 ly)",
+            qty: 3,
+          },
+          {
+            name: "Ngồi vào giữa lòng 1 partner trong ván bài tiếp theo",
+            qty: 2,
+          },
+          {
+            name: "Đưa m-ô-n/g của bạn về phía partner và lắc m/ô-n-g uốn éo trong 30s sát mặt partner khoảng 10cm",
+            qty: 2,
+          },
+          {
+            name: "Bạn phải kể về 1 tư thế qu1an hệ mà bạn thích và phải mô tả lại bằng hành động và âm thanh",
+            qty: 2,
+          },
+          { name: "Bạn phải uống 1 ly", qty: 3 },
+          {
+            name: "Gấp đôi hình phạt, bốc 2 lá phạt và thực hiện 2 hình phạt đó",
+            qty: 1,
+          },
+          { name: "Bạn bị đánh vào m-ô-n/g bởi mỗi người", qty: 1 },
+          {
+            name: "Bạn phải nói những từ kích th.ích, các partner còn lại trong 30s (nếu không uống 1 ly)",
+            qty: 1,
+          },
+          {
+            name: "Chọn 1 partner và bạn phải dùng tay đưa vào trong quần trong của họ để k-íc-h th.ích họ trong 10s (nếu không uống 1 ly)",
+            qty: 1,
+          },
+          {
+            name: "Thực hiện hành động rain trong 30s, đảm bảo đủ âm thanh và k-í/ch th.ích, nếu không cởi 1 món đồ bất kỳ xuống",
+            qty: 1,
+          },
+        ];
+
+        return [drinkingTab, coupleTab, sexWinTab, sexLoseTab];
       }
 
       function normalizeTab(rawTab, index) {
@@ -1539,7 +1613,7 @@
           items: [
             { name: "Voucher 50K", qty: 2 },
             { name: "Voucher 100K", qty: 1 },
-            { name: "Áo Neo-Match", qty: 1 },
+            { name: "Áo khoác", qty: 1 },
             { name: "Bình nước", qty: 2 },
             { name: "Móc khóa", qty: 3 },
             { name: "Mũ lưỡi trai", qty: 1 },
